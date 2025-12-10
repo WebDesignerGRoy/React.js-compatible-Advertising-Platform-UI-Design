@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advertising Platform - Campaign Creation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+        .step-indicator.active {
+            background-color: #2563eb;
+            color: white;
+        }
+        .step-indicator.completed {
+            background-color: #10b981;
+            color: white;
+        }
+        .ad-preview {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.375rem;
+            overflow: hidden;
+        }
+        .ad-preview img {
+            max-width: 100%;
+            height: auto;
+        }
+        .pricing-card {
+            transition: all 0.3s ease;
+        }
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .pricing-card.selected {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+        .map-container {
+            height: 400px;
+            background-color: #f3f4f6;
+            border-radius: 0.375rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .radius-circle {
+            position: absolute;
+            border: 2px dashed #2563eb;
+            border-radius: 50%;
+            background-color: rgba(37, 99, 235, 0.1);
+        }
+        .map-marker {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #dc2626;
+            font-size: 2rem;
+        }
+        .file-upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 0.375rem;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .file-upload-area:hover {
+            border-color: #2563eb;
+            background-color: #f0f9ff;
+        }
+        .file-upload-area.dragover {
+            border-color: #2563eb;
+            background-color: #dbeafe;
+        }
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 flex items-center">
+                            <div class="h-8 w-8 bg-blue-600 rounded-md"></div>
+                            <span class="ml-2 text-xl font-bold text-gray-900">AdPlatform</span>
+                        </div>
+                        <nav class="ml-10 flex space-x-8">
+                            <a href="#" class="text-blue-600 border-b-2 border-blue-600 px-1 pt-1 text-sm font-medium">Dashboard</a>
+                            <a href="#" class="text-gray-500 hover:text-gray-700 border-transparent hover:border-gray-300 border-b-2 px-1 pt-1 text-sm font-medium">Campaigns</a>
+                            <a href="#" class="text-gray-500 hover:text-gray-700 border-transparent hover:border-gray-300 border-b-2 px-1 pt-1 text-sm font-medium">Analytics</a>
+                            <a href="#" class="text-gray-500 hover:text-gray-700 border-transparent hover:border-gray-300 border-b-2 px-1 pt-1 text-sm font-medium">Billing</a>
+                        </nav>
+                    </div>
+                    <div class="flex items-center">
+                        <button class="p-1 rounded-full text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            <span class="sr-only">View notifications</span>
+                            <i class="fas fa-bell h-6 w-6"></i>
+                            <span class="notification-badge">3</span>
+                        </button>
+                        <div class="ml-3 relative">
+                            <div>
+                                <button class="flex text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                    <img class="h-8 w-8 rounded-full" src="https://picsum.photos/seed/user123/40/40.jpg" alt="User profile">
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+                <!-- Page Header -->
+                <div class="px-4 py-6 sm:px-0">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h1 class="text-2xl font-semibold text-gray-900">Create New Campaign</h1>
+                            <p class="mt-1 text-sm text-gray-600">Set up your advertising campaign in just a few steps</p>
+                        </div>
+                        <button class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            <i class="fas fa-save mr-2"></i> Save as Draft
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Steps -->
+                <div class="px-4 sm:px-0 mb-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center">
+                            <div class="step-indicator active w-8 h-8 rounded-full flex items-center justify-center">1</div>
+                            <span class="ml-2 text-sm font-medium">Targeting</span>
+                        </div>
+                        <div class="flex-1 h-1 bg-gray-200 mx-4"></div>
+                        <div class="flex items-center">
+                            <div class="step-indicator w-8 h-8 rounded-full flex items-center justify-center bg-gray-200 text-gray-600">2</div>
+                            <span class="ml-2 text-sm font-medium">Creative</span>
+                        </div>
+                        <div class="flex-1 h-1 bg-gray-200 mx-4"></div>
+                        <div class="flex items-center">
+                            <div class="step-indicator w-8 h-8 rounded-full flex items-center justify-center bg-gray-200 text-gray-600">3</div>
+                            <span class="ml-2 text-sm font-medium">Budget</span>
+                        </div>
+                        <div class="flex-1 h-1 bg-gray-200 mx-4"></div>
+                        <div class="flex items-center">
+                            <div class="step-indicator w-8 h-8 rounded-full flex items-center justify-center bg-gray-200 text-gray-600">4</div>
+                            <span class="ml-2 text-sm font-medium">Schedule</span>
+                        </div>
+                        <div class="flex-1 h-1 bg-gray-200 mx-4"></div>
+                        <div class="flex items-center">
+                            <div class="step-indicator w-8 h-8 rounded-full flex items-center justify-center bg-gray-200 text-gray-600">5</div>
+                            <span class="ml-2 text-sm font-medium">Checkout</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Campaign Creation Form -->
+                <div class="px-4 sm:px-0">
+                    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                        <div class="px-4 py-5 sm:p-6">
+                            <!-- Step 1: Targeting -->
+                            <div id="step1" class="step-content">
+                                <h2 class="text-lg font-medium text-gray-900 mb-4">Targeting Settings</h2>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Country</label>
+                                        <select class="w-full p-2 border border-gray-300 rounded-md">
+                                            <option>United States</option>
+                                            <option>United Kingdom</option>
+                                            <option>Canada</option>
+                                            <option>Australia</option>
+                                            <option>Germany</option>
+                                            <option>France</option>
+                                            <option>Japan</option>
+                                            <option>Brazil</option>
+                                            <option>India</option>
+                                            <option>China</option>
+                                            <option>Mexico</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Currency</label>
+                                        <select class="w-full p-2 border border-gray-300 rounded-md">
+                                            <option>USD ($)</option>
+                                            <option>EUR (€)</option>
+                                            <option>GBP (£)</option>
+                                            <option>CAD (C$)</option>
+                                            <option>AUD (A$)</option>
+                                            <option>JPY (¥)</option>
+                                            <option>BRL (R$)</option>
+                                            <option>INR (₹)</option>
+                                            <option>CNY (¥)</option>
+                                            <option>MXN ($)</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Language</label>
+                                        <select class="w-full p-2 border border-gray-300 rounded-md">
+                                            <option>English</option>
+                                            <option>Spanish</option>
+                                            <option>French</option>
+                                            <option>German</option>
+                                            <option>Japanese</option>
+                                            <option>Portuguese</option>
+                                            <option>Hindi</option>
+                                            <option>Chinese</option>
+                                            <option>Arabic</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Target Radius (miles)</label>
+                                    <div class="flex items-center">
+                                        <input type="range" min="1" max="100" value="30" class="w-full">
+                                        <span class="ml-4 w-16 text-center font-medium">30</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Postcodes (comma separated)</label>
+                                    <input type="text" placeholder="e.g. 90210, 10001, 60601" class="w-full p-2 border border-gray-300 rounded-md">
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Target Location</label>
+                                    <div class="map-container">
+                                        <div class="radius-circle" style="width: 200px; height: 200px;"></div>
+                                        <div class="map-marker">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="absolute bottom-4 left-4 bg-white p-2 rounded-md shadow-md">
+                                            <p class="text-sm font-medium">New York, NY</p>
+                                            <p class="text-xs text-gray-500">Radius: 30 miles</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="p-4 bg-blue-50 rounded-md">
+                                    <p class="text-blue-800">
+                                        <i class="fas fa-users mr-2"></i>
+                                        Estimated Audience: <span class="font-bold">36,000</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Creative (hidden by default) -->
+                            <div id="step2" class="step-content hidden">
+                                <h2 class="text-lg font-medium text-gray-900 mb-4">Ad Creative</h2>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Headline (60 characters max)</label>
+                                    <input type="text" maxlength="60" value="Summer Sale - Up to 50% Off!" class="w-full p-2 border border-gray-300 rounded-md">
+                                    <p class="text-xs text-gray-500 mt-1">28/60 characters used</p>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Body Text (120 characters max)</label>
+                                    <textarea maxlength="120" rows="3" class="w-full p-2 border border-gray-300 rounded-md">Don't miss our biggest sale of the year! Limited time offers on all products.</textarea>
+                                    <p class="text-xs text-gray-500 mt-1">85/120 characters used</p>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Upload Creative Assets</label>
+                                    <div class="file-upload-area">
+                                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-3"></i>
+                                        <p class="text-sm text-gray-600 mb-2">Drag and drop files here or click to browse</p>
+                                        <p class="text-xs text-gray-500">Supported formats: JPG, PNG, GIF, MP4 (max 10MB)</p>
+                                        <input type="file" class="hidden" multiple accept="image/jpeg,image/png,image/gif,video/mp4">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <h3 class="text-md font-medium mb-3">Ad Preview</h3>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div class="ad-preview">
+                                            <div class="p-2 bg-gray-100 text-xs text-gray-500 text-center">Desktop: 728x90</div>
+                                            <div class="p-4 bg-white">
+                                                <div class="flex items-center">
+                                                    <img src="https://picsum.photos/seed/ad1/120/60.jpg" alt="Ad creative" class="mr-3">
+                                                    <div>
+                                                        <h4 class="font-bold text-sm">Summer Sale - Up to 50% Off!</h4>
+                                                        <p class="text-xs">Don't miss our biggest sale of the year!</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="ad-preview">
+                                            <div class="p-2 bg-gray-100 text-xs text-gray-500 text-center">Mobile: 320x50</div>
+                                            <div class="p-3 bg-white">
+                                                <div class="flex items-center">
+                                                    <img src="https://picsum.photos/seed/ad2/80/40.jpg" alt="Ad creative" class="mr-2">
+                                                    <div>
+                                                        <h4 class="font-bold text-xs">Summer Sale - 50% Off!</h4>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 3: Budget (hidden by default) -->
+                            <div id="step3" class="step-content hidden">
+                                <h2 class="text-lg font-medium text-gray-900 mb-4">Budget & Pricing</h2>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Campaign Budget</label>
+                                    <div class="relative">
+                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>
+                                        <input type="number" min="100" value="1000" class="w-full pl-8 p-2 border border-gray-300 rounded-md">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Subscription Duration</label>
+                                    <div class="grid grid-cols-3 gap-4">
+                                        <div class="pricing-card border border-gray-300 rounded-md p-4 cursor-pointer">
+                                            <div class="font-medium">3 Months</div>
+                                            <div class="text-sm text-gray-500">No discount</div>
+                                        </div>
+                                        <div class="pricing-card border border-gray-300 rounded-md p-4 cursor-pointer selected">
+                                            <div class="font-medium">6 Months</div>
+                                            <div class="text-green-600">15% discount</div>
+                                        </div>
+                                        <div class="pricing-card border border-gray-300 rounded-md p-4 cursor-pointer">
+                                            <div class="font-medium">12 Months</div>
+                                            <div class="text-green-600">25% discount</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <h3 class="text-md font-medium mb-3">Pricing Breakdown</h3>
+                                    <div class="bg-gray-50 p-4 rounded-md">
+                                        <div class="flex justify-between mb-2">
+                                            <span>Base Price:</span>
+                                            <span>$1,000.00</span>
+                                        </div>
+                                        <div class="flex justify-between mb-2 text-green-600">
+                                            <span>Discount (15%):</span>
+                                            <span>-$150.00</span>
+                                        </div>
+                                        <div class="flex justify-between font-bold text-lg pt-2 border-t border-gray-200">
+                                            <span>Total:</span>
+                                            <span>$850.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <h3 class="text-md font-medium mb-3">Radius Pricing Visualization</h3>
+                                    <div class="bg-gray-50 p-4 rounded-md">
+                                        <div class="flex items-center justify-center">
+                                            <div class="relative">
+                                                <div class="w-48 h-48 rounded-full border-4 border-blue-500 flex items-center justify-center">
+                                                    <div class="w-32 h-32 rounded-full border-4 border-green-500 flex items-center justify-center">
+                                                        <div class="w-16 h-16 rounded-full border-4 border-yellow-500 flex items-center justify-center">
+                                                            <div class="text-center">
+                                                                <div class="font-bold">30 mi</div>
+                                                                <div class="text-xs">$850</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="absolute -bottom-8 left-0 right-0 text-center text-sm">
+                                                    <div class="inline-block bg-blue-100 px-2 py-1 rounded">Radius: 30 miles</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex justify-between mt-16 text-sm">
+                                            <div class="text-center">
+                                                <div class="w-4 h-4 bg-yellow-500 rounded-full inline-block mr-1"></div>
+                                                <span>10 mi: $500</span>
+                                            </div>
+                                            <div class="text-center">
+                                                <div class="w-4 h-4 bg-green-500 rounded-full inline-block mr-1"></div>
+                                                <span>20 mi: $700</span>
+                                            </div>
+                                            <div class="text-center">
+                                                <div class="w-4 h-4 bg-blue-500 rounded-full inline-block mr-1"></div>
+                                                <span>30 mi: $850</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 4: Schedule (hidden by default) -->
+                            <div id="step4" class="step-content hidden">
+                                <h2 class="text-lg font-medium text-gray-900 mb-4">Campaign Schedule</h2>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                                        <input type="date" value="2023-06-15" class="w-full p-2 border border-gray-300 rounded-md">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                                        <input type="date" value="2023-09-15" class="w-full p-2 border border-gray-300 rounded-md">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Delivery Schedule</label>
+                                    <div class="grid grid-cols-7 gap-2">
+                                        <div class="text-center">
+                                            <div class="text-xs font-medium text-gray-500 mb-1">Mon</div>
+                                            <div class="p-2 bg-blue-100 rounded-md text-sm">On</div>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="text-xs font-medium text-gray-500 mb-1">Tue</div>
+                                            <div class="p-2 bg-blue-100 rounded-md text-sm">On</div>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="text-xs font-medium text-gray-500 mb-1">Wed</div>
+                                            <div class="p-2 bg-blue-100 rounded-md text-sm">On</div>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="text-xs font-medium text-gray-500 mb-1">Thu</div>
+                                            <div class="p-2 bg-blue-100 rounded-md text-sm">On</div>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="text-xs font-medium text-gray-500 mb-1">Fri</div>
+                                            <div class="p-2 bg-blue-100 rounded-md text-sm">On</div>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="text-xs font-medium text-gray-500 mb-1">Sat</div>
+                                            <div class="p-2 bg-gray-100 rounded-md text-sm">Off</div>
+                                        </div>
+                                        <div class="text-center">
+                                            <div class="text-xs font-medium text-gray-500 mb-1">Sun</div>
+                                            <div class="p-2 bg-gray-100 rounded-md text-sm">Off</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Daily Time Schedule</label>
+                                    <div class="flex items-center">
+                                        <input type="time" value="08:00" class="p-2 border border-gray-300 rounded-md">
+                                        <span class="mx-2">to</span>
+                                        <input type="time" value="20:00" class="p-2 border border-gray-300 rounded-md">
+                                    </div>
+                                </div>
+                                
+                                <div class="p-4 bg-blue-50 rounded-md">
+                                    <p class="text-blue-800">
+                                        <i class="fas fa-calendar-alt mr-2"></i>
+                                        Campaign Duration: <span class="font-bold">92 days</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Step 5: Checkout (hidden by default) -->
+                            <div id="step5" class="step-content hidden">
+                                <h2 class="text-lg font-medium text-gray-900 mb-4">Checkout</h2>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div class="md:col-span-2">
+                                        <div class="mb-6">
+                                            <h3 class="text-md font-medium mb-3">Campaign Summary</h3>
+                                            <div class="bg-gray-50 p-4 rounded-md">
+                                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                                    <div>
+                                                        <p class="text-sm text-gray-500">Country</p>
+                                                        <p class="font-medium">United States</p>
+                                                    </div>
+                                                    <div>
+                                                        <p class="text-sm text-gray-500">Currency</p>
+                                                        <p class="font-medium">USD ($)</p>
+                                                    </div>
+                                                    <div>
+                                                        <p class="text-sm text-gray-500">Language</p>
+                                                        <p class="font-medium">English</p>
+                                                    </div>
+                                                    <div>
+                                                        <p class="text-sm text-gray-500">Target Radius</p>
+                                                        <p class="font-medium">30 miles</p>
+                                                    </div>
+                                                    <div>
+                                                        <p class="text-sm text-gray-500">Subscription</p>
+                                                        <p class="font-medium">6 months</p>
+                                                    </div>
+                                                    <div>
+                                                        <p class="text-sm text-gray-500">Duration</p>
+                                                        <p class="font-medium">92 days</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-6">
+                                            <h3 class="text-md font-medium mb-3">Payment Method</h3>
+                                            <div class="bg-gray-50 p-4 rounded-md">
+                                                <div class="mb-4">
+                                                    <label class="block text-sm font-medium text-gray-700 mb-1">Card Information</label>
+                                                    <div class="p-3 border border-gray-300 rounded-md bg-white">
+                                                        <div class="flex justify-between mb-2">
+                                                            <span class="text-sm text-gray-500">Card Number</span>
+                                                            <div class="flex space-x-1">
+                                                                <i class="fab fa-cc-visa text-blue-600"></i>
+                                                                <i class="fab fa-cc-mastercard text-red-500"></i>
+                                                                <i class="fab fa-cc-amex text-blue-400"></i>
+                                                            </div>
+                                                        </div>
+                                                        <input type="text" placeholder="1234 5678 9012 3456" class="w-full p-2 border border-gray-300 rounded-md">
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700 mb-1">Expiry Date</label>
+                                                        <input type="text" placeholder="MM/YY" class="w-full p-2 border border-gray-300 rounded-md">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700 mb-1">CVC</label>
+                                                        <input type="text" placeholder="123" class="w-full p-2 border border-gray-300 rounded-md">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-6">
+                                            <h3 class="text-md font-medium mb-3">Billing Information</h3>
+                                            <div class="bg-gray-50 p-4 rounded-md">
+                                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                                                        <input type="text" class="w-full p-2 border border-gray-300 rounded-md">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                                                        <input type="text" class="w-full p-2 border border-gray-300 rounded-md">
+                                                    </div>
+                                                </div>
+                                                <div class="mb-4">
+                                                    <label class="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
+                                                    <input type="text" class="w-full p-2 border border-gray-300 rounded-md">
+                                                </div>
+                                                <div class="mb-4">
+                                                    <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                                                    <input type="text" class="w-full p-2 border border-gray-300 rounded-md">
+                                                </div>
+                                                <div class="grid grid-cols-3 gap-4">
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700 mb-1">City</label>
+                                                        <input type="text" class="w-full p-2 border border-gray-300 rounded-md">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700 mb-1">State</label>
+                                                        <input type="text" class="w-full p-2 border border-gray-300 rounded-md">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700 mb-1">ZIP</label>
+                                                        <input type="text" class="w-full p-2 border border-gray-300 rounded-md">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <div class="bg-gray-50 p-4 rounded-md sticky top-4">
+                                            <h3 class="text-md font-medium mb-3">Order Summary</h3>
+                                            
+                                            <div class="space-y-3 mb-4">
+                                                <div class="flex justify-between">
+                                                    <span>Base Price:</span>
+                                                    <span>$1,000.00</span>
+                                                </div>
+                                                <div class="flex justify-between text-green-600">
+                                                    <span>Discount (15%):</span>
+                                                    <span>-$150.00</span>
+                                                </div>
+                                                <div class="flex justify-between text-sm text-gray-500">
+                                                    <span>Tax:</span>
+                                                    <span>$85.00</span>
+                                                </div>
+                                                <div class="border-t border-gray-200 pt-3 mt-3">
+                                                    <div class="flex justify-between font-bold text-lg">
+                                                        <span>Total:</span>
+                                                        <span>$935.00</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="mb-4">
+                                                <label class="flex items-center">
+                                                    <input type="checkbox" class="rounded text-blue-600">
+                                                    <span class="ml-2 text-sm">I agree to the Terms and Conditions</span>
+                                                </label>
+                                            </div>
+                                            
+                                            <button class="w-full py-3 bg-green-600 text-white rounded-md hover:bg-green-700">
+                                                Pay $935.00
+                                            </button>
+                                            
+                                            <div class="mt-4 text-center text-xs text-gray-500">
+                                                <i class="fas fa-lock mr-1"></i>
+                                                Secure payment powered by Stripe
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Navigation Buttons -->
+                        <div class="bg-gray-50 px-4 py-3 sm:px-6 flex justify-between">
+                            <button id="prevBtn" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50" disabled>
+                                Previous
+                            </button>
+                            <button id="nextBtn" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Step navigation
+        const steps = document.querySelectorAll('.step-content');
+        const stepIndicators = document.querySelectorAll('.step-indicator');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        let currentStep = 0;
+
+        function showStep(step) {
+            steps.forEach((s, index) => {
+                s.classList.toggle('hidden', index !== step);
+            });
+            
+            stepIndicators.forEach((indicator, index) => {
+                if (index < step) {
+                    indicator.classList.add('completed');
+                    indicator.classList.remove('active');
+                } else if (index === step) {
+                    indicator.classList.add('active');
+                    indicator.classList.remove('completed');
+                } else {
+                    indicator.classList.remove('active', 'completed');
+                }
+            });
+            
+            prevBtn.disabled = step === 0;
+            nextBtn.textContent = step === steps.length - 1 ? 'Create Campaign' : 'Next';
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 0) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                showStep(currentStep);
+            } else {
+                // Handle form submission
+                alert('Campaign created successfully!');
+            }
+        });
+
+        // File upload interaction
+        const fileUploadArea = document.querySelector('.file-upload-area');
+        const fileInput = document.querySelector('input[type="file"]');
+        
+        fileUploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+        
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+        
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            // Handle file upload
+            console.log('Files dropped:', e.dataTransfer.files);
+        });
+
+        // Pricing card selection
+        const pricingCards = document.querySelectorAll('.pricing-card');
+        pricingCards.forEach(card => {
+            card.addEventListener('click', () => {
+                pricingCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+            });
+        });
+
+        // Radius slider
+        const radiusSlider = document.querySelector('input[type="range"]');
+        const radiusValue = document.querySelector('.flex.items-center span');
+        const radiusCircle = document.querySelector('.radius-circle');
+        
+        radiusSlider.addEventListener('input', (e) => {
+            const value = e.target.value;
+            radiusValue.textContent = value;
+            const size = 200 + (value * 2);
+            radiusCircle.style.width = `${size}px`;
+            radiusCircle.style.height = `${size}px`;
+        });
+
+        // Initialize
+        showStep(currentStep);
+    </script>
+</body>
+</html>
